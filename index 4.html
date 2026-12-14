@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Family Tree</title>
+<style>
+:root{
+  --bg:#ffffff;--surface:#ffffff;--ink:#14301f;--muted:#5f7a68;--line:#cfe3d5;
+  --accent:#1f8a4c;--accent-ink:#fff;--soft:#e8f5ec;--danger:#b3372f;--shadow:0 1px 3px rgba(31,138,76,.15);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Georgia,"Iowan Old Style","Times New Roman",serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--surface);border-bottom:3px solid var(--accent);position:sticky;top:0;z-index:5}
+h1{font-size:1.35rem;margin:0;font-weight:600;color:var(--accent)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);padding:10px 14px;border-radius:10px;cursor:pointer;min-height:44px;font-family:system-ui,sans-serif;font-size:.92rem}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.danger{color:var(--danger)}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px}
+.tabs button{border:0;background:none;padding:8px 16px;border-radius:9px;cursor:pointer;min-height:40px;font-family:system-ui,sans-serif}
+.tabs button[aria-pressed=true]{background:var(--surface);box-shadow:var(--shadow);font-weight:600}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{padding:16px;max-width:1200px;margin:0 auto}
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty h2{color:var(--ink);font-weight:600}
+
+/* tree */
+.treewrap{overflow-x:auto;padding:12px 4px 40px;text-align:center;-webkit-overflow-scrolling:touch}
+.tree{display:inline-block;min-width:min-content}
+.tree ul{display:flex;justify-content:center;padding:22px 0 0;margin:0;list-style:none;position:relative}
+.tree>ul{padding-top:0}
+.tree li{display:flex;flex-direction:column;align-items:center;position:relative;padding:22px 8px 0}
+.tree>ul>li{padding-top:0}
+.tree li::before,.tree li::after{content:"";position:absolute;top:0;width:50%;height:22px;border-top:2px solid var(--line)}
+.tree li::before{right:50%}
+.tree li::after{left:50%;border-left:2px solid var(--line)}
+.tree li:only-child::before,.tree li:only-child::after{display:none}
+.tree li:only-child{padding-top:0}
+.tree li:first-child::before,.tree li:last-child::after{border-top:0}
+.tree li:last-child::before{border-right:2px solid var(--line);border-radius:0 8px 0 0}
+.tree li:first-child::after{border-radius:8px 0 0 0}
+.tree>ul>li::before,.tree>ul>li::after{display:none}
+.tree ul ul::before{content:"";position:absolute;top:0;left:50%;border-left:2px solid var(--line);height:22px}
+.unit{display:flex;gap:6px;align-items:center}
+.unit .heart{color:var(--muted);font-size:.9rem}
+.card{width:136px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 8px;cursor:pointer;box-shadow:var(--shadow);text-align:center}
+.card:hover{border-color:var(--accent)}
+.ph{width:64px;height:64px;border-radius:50%;margin:0 auto 6px;background:var(--soft) center/cover;display:grid;place-items:center;color:var(--muted);font-size:1.5rem;font-family:system-ui,sans-serif}
+.card b{display:block;font-size:.95rem;line-height:1.2;overflow-wrap:anywhere}
+.card small{display:block;color:var(--muted);font-family:system-ui,sans-serif;font-size:.75rem;margin-top:2px;overflow-wrap:anywhere}
+
+/* list */
+.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:12px;min-height:48px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.row{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;text-align:left;width:100%}
+.row .ph{margin:0;flex:none}
+.row small{color:var(--muted);font-family:system-ui,sans-serif;display:block}
+
+/* dialogs */
+dialog{border:0;border-radius:18px;padding:0;background:var(--surface);color:var(--ink);width:min(520px,94vw);max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:20px;display:flex;flex-direction:column;gap:12px}
+.dlg h2{margin:0;font-size:1.25rem}
+label{display:flex;flex-direction:column;gap:4px;font-family:system-ui,sans-serif;font-size:.85rem;color:var(--muted)}
+label input,label select,label textarea{padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:1rem;min-height:44px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.photorow{display:flex;gap:12px;align-items:center}
+.photorow .ph{width:76px;height:76px;margin:0;flex:none}
+.detail dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-family:system-ui,sans-serif}
+.detail dt{color:var(--muted)}.detail dd{margin:0}
+.big{width:110px;height:110px;margin:0 auto}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.links button{border:1px solid var(--line);background:var(--soft);border-radius:99px;padding:6px 12px;cursor:pointer;font-family:system-ui,sans-serif;min-height:36px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-family:system-ui,sans-serif;font-size:.9rem;z-index:20}
+@media (max-width:520px){.two{grid-template-columns:1fr}.card{width:118px}}
+@media (prefers-reduced-motion:no-preference){dialog[open]{animation:pop .15s ease-out}@keyframes pop{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Our Family Tree</h1>
+  <div class="bar">
+    <div class="tabs" role="group" aria-label="View">
+      <button id="tTree" aria-pressed="true">Tree</button>
+      <button id="tList" aria-pressed="false">List</button>
+    </div>
+    <button class="btn primary" id="addBtn">Add person</button>
+    <button class="btn" id="expBtn">Export</button>
+    <button class="btn" id="impBtn">Import</button>
+    <input type="file" id="impFile" accept="application/json" hidden>
+  </div>
+</header>
+<main id="main"></main>
+
+<dialog id="formDlg"><form class="dlg" id="form" method="dialog">
+  <h2 id="formTitle">Add person</h2>
+  <div class="photorow">
+    <div class="ph" id="fPh">＋</div>
+    <div class="bar">
+      <button type="button" class="btn" id="photoBtn">Upload photo</button>
+      <button type="button" class="btn" id="photoClr">Remove</button>
+    </div>
+    <input type="file" id="photoIn" accept="image/*" hidden>
+  </div>
+  <label>Full name<input id="fName" required autocomplete="off"></label>
+  <div class="two">
+    <label>Birth year<input id="fBirth" inputmode="numeric" maxlength="4" placeholder="e.g. 1948"></label>
+    <label>Death year (if passed)<input id="fDeath" inputmode="numeric" maxlength="4"></label>
+  </div>
+  <label>Place of birth<input id="fPlace" placeholder="Village, district, state" autocomplete="off"></label>
+  <div class="two">
+    <label>Father<select id="fFather"></select></label>
+    <label>Mother<select id="fMother"></select></label>
+  </div>
+  <label>Spouse<select id="fSpouse"></select></label>
+  <label>Notes<textarea id="fNotes" rows="2"></textarea></label>
+  <div class="actions">
+    <button type="button" class="btn" id="cancelBtn">Cancel</button>
+    <button type="submit" class="btn primary">Save</button>
+  </div>
+</form></dialog>
+
+<dialog id="viewDlg"><div class="dlg detail" id="viewBody"></div></dialog>
+
+<script>
+(function(){
+const KEY="familyTree.v1";
+let people=[],view="tree",editId=null,photoData="";
+try{people=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){people=[]}
+const $=id=>document.getElementById(id);
+const byId=id=>people.find(p=>p.id===id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(people))}catch(e){toast("Storage is full. Export a backup and remove some photos.")}}
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+const years=p=>p.birth||p.death?(p.birth||"?")+(p.death?" – "+p.death:""):"";
+const phHtml=(p,cls="")=>`<div class="ph ${cls}" ${p.photo?`style="background-image:url('${p.photo}')"`:""}>${p.photo?"":esc((p.name||"?").trim().charAt(0).toUpperCase())}</div>`;
+
+function cardHtml(p){return `<div class="card" tabindex="0" role="button" data-id="${p.id}">${phHtml(p)}<b>${esc(p.name)}</b><small>${esc(years(p))}</small><small>${esc(p.place)}</small></div>`}
+
+function renderTree(){
+  const seen=new Set();
+  const hasParents=p=>byId(p.fatherId)||byId(p.motherId);
+  function node(p){
+    if(seen.has(p.id))return"";
+    seen.add(p.id);
+    const sp=byId(p.spouseId);
+    if(sp)seen.add(sp.id);
+    const ids=[p.id,sp&&sp.id];
+    const kids=people.filter(c=>!seen.has(c.id)&&(ids.includes(c.fatherId)||ids.includes(c.motherId)));
+    let h=`<li><div class="unit">${cardHtml(p)}${sp?`<span class="heart" aria-label="married">♥</span>${cardHtml(sp)}`:""}</div>`;
+    if(kids.length){h+="<ul>"+kids.map(node).join("")+"</ul>"}
+    return h+"</li>";
+  }
+  const roots=people.filter(p=>!hasParents(p)&&!(byId(p.spouseId)&&hasParents(byId(p.spouseId))));
+  let html=roots.map(node).join("");
+  const rest=people.filter(p=>!seen.has(p.id)).map(node).join("");
+  return `<div class="treewrap"><div class="tree"><ul>${html}${rest}</ul></div></div>`;
+}
+function renderList(q=""){
+  const s=q.toLowerCase();
+  const items=[...people].filter(p=>(p.name+" "+p.place+" "+p.birth).toLowerCase().includes(s)).sort((a,b)=>a.name.localeCompare(b.name));
+  return `<input class="search" id="search" type="search" placeholder="Search by name, place or year" value="${esc(q)}">
+  <div class="list" id="listBox">${items.map(p=>`<button class="row" data-id="${p.id}">${phHtml(p)}<div><b>${esc(p.name)}</b><small>${esc(years(p))}</small><small>${esc(p.place)}</small></div></button>`).join("")||'<p class="empty">No matches.</p>'}</div>`;
+}
+function render(){
+  $("tTree").setAttribute("aria-pressed",view==="tree");
+  $("tList").setAttribute("aria-pressed",view==="list");
+  const m=$("main");
+  if(!people.length){m.innerHTML=`<div class="empty"><h2>Start your tree</h2><p>Add the first person, then connect parents and spouses as you go.</p><button class="btn primary" id="firstAdd">Add first person</button></div>`;$("firstAdd").onclick=()=>openForm();return}
+  if(view==="tree"){m.innerHTML=renderTree()}
+  else{
+    m.innerHTML=renderList();
+    const s=$("search");
+    s.oninput=()=>{$("listBox").outerHTML=renderList(s.value).match(/<div class="list"[\s\S]*$/)[0]};
+  }
+}
+$("main").addEventListener("click",e=>{const t=e.target.closest("[data-id]");if(t)openView(t.dataset.id)});
+$("main").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const t=e.target.closest(".card[data-id]");if(t){e.preventDefault();openView(t.dataset.id)}}});
+$("tTree").onclick=()=>{view="tree";render()};
+$("tList").onclick=()=>{view="list";render()};
+$("addBtn").onclick=()=>openForm();
+
+function opts(sel,except,cur,label){
+  sel.innerHTML=`<option value="">${label}</option>`+people.filter(p=>p.id!==except).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}">${esc(p.name)}${p.birth?" ("+esc(p.birth)+")":""}</option>`).join("");
+  sel.value=cur||"";
+}
+function setPh(){const el=$("fPh");el.style.backgroundImage=photoData?`url('${photoData}')`:"";el.textContent=photoData?"":"＋"}
+function openForm(id){
+  editId=id||null;
+  const p=id?byId(id):{};
+  $("formTitle").textContent=id?"Edit person":"Add person";
+  $("fName").value=p.name||"";$("fBirth").value=p.birth||"";$("fDeath").value=p.death||"";
+  $("fPlace").value=p.place||"";$("fNotes").value=p.notes||"";photoData=p.photo||"";setPh();
+  opts($("fFather"),id,p.fatherId,"Not set");opts($("fMother"),id,p.motherId,"Not set");opts($("fSpouse"),id,p.spouseId,"None");
+  if($("viewDlg").open)$("viewDlg").close();
+  $("formDlg").showModal();
+}
+$("cancelBtn").onclick=()=>$("formDlg").close();
+$("photoBtn").onclick=()=>$("photoIn").click();
+$("photoClr").onclick=()=>{photoData="";setPh()};
+$("photoIn").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{
+    const S=320,r=Math.min(1,S/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    photoData=c.toDataURL("image/jpeg",.8);URL.revokeObjectURL(url);setPh();
+  };
+  img.onerror=()=>toast("That photo could not be read. Try a JPG or PNG.");
+  img.src=url;e.target.value="";
+};
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  const yr=v=>/^\d{3,4}$/.test(v.trim())?v.trim():"";
+  const p=editId?byId(editId):{id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)};
+  const old=p.spouseId;
+  Object.assign(p,{name:$("fName").value.trim(),birth:yr($("fBirth").value),death:yr($("fDeath").value),
+    place:$("fPlace").value.trim(),notes:$("fNotes").value.trim(),photo:photoData,
+    fatherId:$("fFather").value,motherId:$("fMother").value,spouseId:$("fSpouse").value});
+  if(!editId)people.push(p);
+  if(old&&old!==p.spouseId){const o=byId(old);if(o&&o.spouseId===p.id)o.spouseId=""}
+  if(p.spouseId){const s=byId(p.spouseId);if(s){if(s.spouseId&&s.spouseId!==p.id){const x=byId(s.spouseId);if(x)x.spouseId=""}s.spouseId=p.id}}
+  save();$("formDlg").close();render();toast("Saved");
+};
+
+function openView(id){
+  const p=byId(id);if(!p)return;
+  const nm=i=>{const x=byId(i);return x?`<button data-go="${x.id}">${esc(x.name)}</button>`:""};
+  const kids=people.filter(c=>c.fatherId===id||c.motherId===id).map(c=>nm(c.id)).join("");
+  const row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:"";
+  $("viewBody").innerHTML=`${phHtml(p,"big")}<h2 style="text-align:center">${esc(p.name)}</h2>
+  <dl>${row("Years",esc(years(p)))}${row("Born in",esc(p.place))}${row("Father",`<span class="links">${nm(p.fatherId)}</span>`.replace('<span class="links"></span>',""))}${row("Mother",`<span class="links">${nm(p.motherId)}</span>`.replace('<span class="links"></span>',""))}${row("Spouse",`<span class="links">${nm(p.spouseId)}</span>`.replace('<span class="links"></span>',""))}${row("Children",kids?`<span class="links">${kids}</span>`:"")}${row("Notes",esc(p.notes))}</dl>
+  <div class="actions"><button class="btn danger" id="delBtn">Delete</button><button class="btn" id="closeBtn">Close</button><button class="btn primary" id="editBtn">Edit</button></div>`;
+  $("closeBtn").onclick=()=>$("viewDlg").close();
+  $("editBtn").onclick=()=>openForm(id);
+  $("delBtn").onclick=()=>{
+    const b=$("delBtn");
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to delete";return}
+    people=people.filter(x=>x.id!==id);
+    people.forEach(x=>{["fatherId","motherId","spouseId"].forEach(k=>{if(x[k]===id)x[k]=""})});
+    save();$("viewDlg").close();render();toast("Deleted");
+  };
+  $("viewBody").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>openView(b.dataset.go));
+  if(!$("viewDlg").open)$("viewDlg").showModal();
+}
+[ "formDlg","viewDlg" ].forEach(i=>$(i).addEventListener("click",e=>{if(e.target===$(i))$(i).close()}));
+
+$("expBtn").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(people)],{type:"application/json"}));
+  a.download="family-tree-"+new Date().toISOString().slice(0,10)+".json";a.click();
+};
+$("impBtn").onclick=()=>$("impFile").click();
+$("impFile").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!Array.isArray(d)||d.some(x=>!x.id||!x.name))throw 0;
+      if(people.length&&!confirm("Replace the current tree with this file?"))return;
+      people=d;save();render();toast("Imported "+d.length+" people");
+    }catch(x){toast("That file is not a valid family tree backup.")}
+  };
+  r.readAsText(f);e.target.value="";
+};
+render();
+})();
+</script>
+</body>
+</html>
